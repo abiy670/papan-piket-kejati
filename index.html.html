@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Papan Informasi & Piket Digital - Kejaksaan Tinggi NTB</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        kejati: {
+                            bg: '#f0fdf4',
+                            primary: '#047857',
+                            emerald: '#059669',
+                            light: '#dcfce7',
+                            border: '#a7f3d0',
+                            gold: '#b45309',
+                            goldaccent: '#f59e0b',
+                            dark: '#022c22'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        outfit: ['Outfit', 'sans-serif']
+                    },
+                    animation: {
+                        'marquee': 'marquee 30s linear infinite',
+                        'eq-1': 'eqBar 0.9s ease-in-out infinite',
+                        'eq-2': 'eqBar 1.2s ease-in-out infinite 0.2s',
+                        'eq-3': 'eqBar 0.75s ease-in-out infinite 0.4s'
+                    },
+                    keyframes: {
+                        marquee: {
+                            '0%': { transform: 'translateX(100%)' },
+                            '100%': { transform: 'translateX(-100%)' }
+                        },
+                        eqBar: {
+                            '0%, 100%': { height: '4px' },
+                            '50%': { height: '14px' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Latar Belakang Bersih, Cerah & Super Ringan */
+        html, body {
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #ecfdf5 0%, #fefce8 50%, #e0f2fe 100%);
+        }
+
+        /* Watermark Logo Halus & Ringan di Tengah Layar */
+        .bg-watermark-wrap {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-watermark-ring {
+            position: absolute;
+            width: 440px;
+            height: 440px;
+            border-radius: 9999px;
+            border: 2px dashed rgba(4, 120, 87, 0.14);
+        }
+
+        .bg-watermark-logo {
+            width: 270px;
+            height: 270px;
+            object-fit: contain;
+            opacity: 0.12;
+        }
+
+        /* Header & Footer Solid-Glass Ringan */
+        .header-bar {
+            background: rgba(255, 255, 255, 0.94);
+            border-bottom: 2px solid #a7f3d0;
+            box-shadow: 0 4px 16px -4px rgba(4, 120, 87, 0.12);
+        }
+
+        /* Transisi Slide Cepat & Halus */
+        .slide-stage {
+            position: relative;
+            flex-grow: 1;
+            overflow: hidden;
+            border-radius: 1rem;
+        }
+
+        .info-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(12px);
+            transition: opacity 0.45s ease, transform 0.45s ease;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 2px;
+        }
+
+        .info-slide.slide-active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+            z-index: 5;
+        }
+
+        .slide-progress-track {
+            height: 3.5px;
+            width: 100%;
+            background: #d1fae5;
+            border-radius: 9999px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .slide-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #047857 0%, #10b981 55%, #f59e0b 100%);
+            border-radius: 9999px;
+        }
+
+        /* Kartu Piket & Informasi Ringan Tanpa Blur Berat */
+        .day-card, .info-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1.5px solid #a7f3d0;
+            border-bottom: 4px solid #10b981;
+            box-shadow: 0 6px 14px -4px rgba(4, 120, 87, 0.12);
+        }
+
+        .info-card-gold {
+            background: #fffbeb;
+            border: 1.5px solid #fbbf24;
+            border-bottom: 4px solid #d97706;
+            box-shadow: 0 6px 14px -4px rgba(217, 119, 6, 0.14);
+        }
+
+        .day-card.active-day {
+            border: 2px solid #f59e0b;
+            border-bottom: 5px solid #d97706;
+            background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+            box-shadow: 0 10px 22px -6px rgba(245, 158, 11, 0.28);
+        }
+
+        .supervisor-row {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border: 1.5px solid #f59e0b;
+            border-bottom: 3px solid #d97706;
+        }
+
+        .officer-row {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-bottom: 2.5px solid #cbd5e1;
+        }
+
+        /* Smart OLED Digital TV Frame (Modern & Ringan) */
+        .smart-tv-chassis {
+            background: linear-gradient(165deg, #0f172a 0%, #020617 65%, #064e3b 100%);
+            border: 2px solid rgba(52, 211, 153, 0.45);
+            border-bottom: 5px solid #047857;
+            box-shadow: 0 14px 28px -8px rgba(2, 44, 34, 0.35);
+            position: relative;
+        }
+
+        .smart-tv-chassis.tv-theater-full {
+            position: fixed !important;
+            inset: 14px !important;
+            width: auto !important;
+            height: auto !important;
+            z-index: 60 !important;
+            border-radius: 1.25rem !important;
+            box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.85) !important;
+        }
+
+        .smart-tv-screen-bezel {
+            background: #000000;
+            border: 2.5px solid #1e293b;
+            position: relative;
+        }
+
+        .tv-power-led {
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            background: #10b981;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
+        }
+
+        .locker-banner {
+            background: linear-gradient(125deg, #f59e0b 0%, #d97706 55%, #b45309 100%);
+            border: 1.5px solid #fde68a;
+            border-bottom: 4px solid #92400e;
+            box-shadow: 0 8px 18px -6px rgba(180, 83, 9, 0.32);
+        }
+
+        .clock-card {
+            background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+            border: 1.5px solid #a7f3d0;
+            border-bottom: 3.5px solid #10b981;
+            box-shadow: 0 4px 12px -4px rgba(4, 120, 87, 0.18);
+        }
+
+        .resizer-handle {
+            width: 12px;
+            cursor: col-resize;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            user-select: none;
+            touch-action: none;
+            z-index: 20;
+        }
+
+        .resizer-bar {
+            width: 4px;
+            height: 64px;
+            background: linear-gradient(180deg, #10b981, #047857, #f59e0b);
+            border-radius: 9999px;
+            opacity: 0.6;
+        }
+
+        .resizer-handle:hover .resizer-bar,
+        .resizer-handle.active .resizer-bar {
+            opacity: 1;
+            height: 110px;
+            width: 6px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex flex-col justify-between font-sans select-none relative">
+
+    <!-- WATERMARK LATAR RINGAN -->
+    <div class="bg-watermark-wrap" aria-hidden="true">
+        <div class="bg-watermark-ring"></div>
+        <img class="kejaksaan-logo-img bg-watermark-logo" alt="" />
+    </div>
+
+    <!-- TOP HEADER -->
+    <header class="w-full px-5 py-2.5 header-bar z-30 flex-shrink-0 relative">
+        <div class="max-w-[1920px] mx-auto flex items-center justify-between">
+            
+            <!-- Logo & Judul Instansi (Dari Google Sheets) -->
+            <div class="flex items-center gap-3.5">
+                <img 
+                    id="header-logo-img"
+                    class="kejaksaan-logo-img w-12 h-12 object-contain flex-shrink-0"
+                    alt="Logo Kejaksaan RI" 
+                />
+                <div>
+                    <div class="flex items-center gap-2 mb-0.5">
+                        <span id="display-badge-header" class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-kejati-primary text-white tracking-wider">KEJAKSAAN RI</span>
+                        <span id="display-subtitle-header" class="text-xs text-kejati-primary font-extrabold uppercase tracking-widest">Papan Informasi Digital & Jadwal Piket</span>
+                    </div>
+                    <h1 id="display-office-name" class="text-xl lg:text-2xl font-black tracking-wide font-outfit text-kejati-dark uppercase leading-none">
+                        KEJAKSAAN TINGGI NUSA TENGGARA BARAT
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Jam & Tanggal (Klik untuk Pengaturan Jam) -->
+            <div onclick="openClockModal()" title="Klik untuk mengatur jam & tanggal layar" class="clock-card flex items-center gap-4 cursor-pointer px-4 py-1.5 rounded-2xl hover:border-emerald-400 transition group">
+                <div class="text-right border-r-2 border-kejati-border pr-4">
+                    <div id="clock-day" class="text-base font-black text-kejati-gold uppercase tracking-wider font-outfit leading-tight">Kamis</div>
+                    <div id="clock-date" class="text-xs text-slate-600 font-bold">10 Desember 2026</div>
+                </div>
+
+                <div class="flex flex-col items-center justify-center">
+                    <div id="clock-time" class="text-2xl lg:text-3xl font-black font-outfit tracking-wider text-kejati-dark">
+                        00:00:00
+                    </div>
+                    <div class="flex items-center gap-1 -mt-0.5">
+                        <span id="clock-tz-label" class="text-[9px] uppercase font-black text-kejati-emerald tracking-widest">WITA (UTC+8)</span>
+                        <i class="fa-solid fa-clock text-[8px] text-slate-400 group-hover:text-kejati-primary"></i>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main id="main-workspace" class="flex-grow p-3 max-w-[1920px] w-full mx-auto flex flex-col lg:flex-row overflow-hidden h-full relative z-10">
+        
+        <!-- SECTION A: PAPAN SLIDE INFORMASI (100% DATA GOOGLE SHEETS) -->
+        <section id="schedule-section" style="width: 63%;" class="flex flex-col h-full min-w-[280px]">
+            
+            <!-- Navigasi Slide -->
+            <div class="mb-2.5 bg-white/95 px-3.5 py-2 rounded-2xl border border-kejati-border border-b-[3px] border-b-emerald-400 shadow-xs flex-shrink-0">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2.5">
+                        <div id="active-slide-icon" class="w-8 h-8 rounded-xl bg-kejati-primary text-white flex items-center justify-center shadow-xs">
+                            <i class="fa-solid fa-clipboard-user text-xs"></i>
+                        </div>
+                        <div>
+                            <h2 id="active-slide-title" class="text-xs lg:text-sm font-black font-outfit uppercase text-kejati-dark tracking-wider leading-none">
+                                Papan Penugasan Piket 4 Hari
+                            </h2>
+                            <span id="active-slide-subtitle" class="text-[9px] font-bold text-kejati-primary uppercase tracking-widest">
+                                Slide 1/3
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <div id="slide-pills" class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200"></div>
+                        <div class="flex items-center gap-1 bg-emerald-50 p-1 rounded-xl border border-kejati-border">
+                            <button onclick="prevSlide()" class="w-6 h-6 rounded-lg hover:bg-white text-kejati-primary flex items-center justify-center text-[10px]" title="Slide Sebelumnya">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <button onclick="toggleSlideAutoPlay()" id="btn-slide-playpause" class="w-6 h-6 rounded-lg bg-kejati-primary text-white flex items-center justify-center text-[10px]" title="Jeda / Jalankan Slide">
+                                <i class="fa-solid fa-pause"></i>
+                            </button>
+                            <button onclick="nextSlide()" class="w-6 h-6 rounded-lg hover:bg-white text-kejati-primary flex items-center justify-center text-[10px]" title="Slide Berikutnya">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="slide-progress-track">
+                    <div id="slide-progress-bar" class="slide-progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- STAGE SLIDE -->
+            <div class="slide-stage">
+
+                <!-- SLIDE 0: JADWAL PIKET -->
+                <div id="slide-panel-0" class="info-slide slide-active">
+                    <div id="days-grid" class="grid grid-cols-2 xl:grid-cols-4 gap-3 h-full overflow-hidden"></div>
+                </div>
+
+                <!-- SLIDE 1: LAYANAN PTSP -->
+                <div id="slide-panel-1" class="info-slide">
+                    <div class="flex flex-col gap-3 h-full">
+                        
+                        <div class="rounded-2xl px-4 py-3 bg-gradient-to-r from-emerald-950 via-kejati-primary to-emerald-700 text-white border-2 border-emerald-400 shadow-sm flex flex-wrap items-center justify-between gap-3 flex-shrink-0">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/60 flex items-center justify-center text-amber-300 text-lg flex-shrink-0">
+                                    <i class="fa-solid fa-building-columns"></i>
+                                </div>
+                                <div>
+                                    <span id="display-ptsp-badge" class="px-2 py-0.5 rounded bg-amber-400 text-amber-950 text-[9px] font-black uppercase tracking-wider">PTSP KEJATI NTB</span>
+                                    <h3 id="display-ptsp-title" class="text-sm lg:text-base font-black font-outfit uppercase tracking-wide text-white mt-0.5 leading-tight">
+                                        Pelayanan Terpadu Satu Pintu — Cepat, Akuntabel & Tanpa Biaya
+                                    </h3>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 text-[10px]">
+                                <div class="bg-white/15 border border-white/25 rounded-xl px-3 py-1.5">
+                                    <span class="block font-black text-amber-300 uppercase">Senin – Kamis</span>
+                                    <span id="display-ptsp-mon-thu" class="font-bold text-white">08.00 – 16.00 WITA</span>
+                                </div>
+                                <div class="bg-white/15 border border-white/25 rounded-xl px-3 py-1.5">
+                                    <span class="block font-black text-amber-300 uppercase">Jumat</span>
+                                    <span id="display-ptsp-fri" class="font-bold text-white">08.00 – 16.30 WITA</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="services-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-3 flex-grow"></div>
+
+                        <div class="rounded-2xl px-4 py-2.5 bg-gradient-to-r from-kejati-dark via-kejati-primary to-emerald-700 text-white border-2 border-emerald-400 flex flex-wrap items-center justify-between gap-3 flex-shrink-0">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-lg bg-amber-400 text-amber-950 flex items-center justify-center text-sm">
+                                    <i class="fa-solid fa-headset"></i>
+                                </span>
+                                <div>
+                                    <span id="display-hotline-label" class="text-[9px] font-black uppercase text-amber-300 tracking-wider block">Hotline & Informasi PTSP</span>
+                                    <span id="display-contact-hotline" class="text-xs font-black tracking-wide">Call Center Kejaksaan 1500-222 • PTSP Kejati NTB</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 text-xs font-bold">
+                                <span><i class="fa-solid fa-globe text-amber-300 mr-1.5"></i><span id="display-contact-web">kejati-ntb.kejaksaan.go.id</span></span>
+                                <span><i class="fa-solid fa-location-dot text-amber-300 mr-1.5"></i><span id="display-contact-address">Jl. Langko No. 75, Mataram, NTB</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 2: ZONA INTEGRITAS & ALUR TAMU -->
+                <div id="slide-panel-2" class="info-slide">
+                    <div class="flex flex-col gap-3 h-full">
+
+                        <div class="rounded-2xl p-4 bg-gradient-to-r from-emerald-950 via-kejati-primary to-amber-700 text-white border-2 border-amber-300 shadow-sm flex items-center justify-between gap-4 flex-shrink-0">
+                            <div>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span id="display-wbk-badge" class="px-2.5 py-0.5 rounded-full bg-amber-400 text-amber-950 text-[10px] font-black uppercase tracking-wider">
+                                        ZONA INTEGRITAS • MENUJU WBK / WBBM
+                                    </span>
+                                    <span id="display-wbk-subbadge" class="text-[10px] font-extrabold text-amber-200 uppercase tracking-widest">
+                                        Kejaksaan Tinggi NTB
+                                    </span>
+                                </div>
+                                <h3 id="display-wbk-title" class="text-lg lg:text-xl font-black font-outfit uppercase tracking-wide leading-tight text-white">
+                                    Tolak Gratifikasi, Pungli & Suap — Melayani Sepenuh Hati
+                                </h3>
+                                <p id="display-maklumat-text" class="text-xs text-emerald-50 font-semibold mt-1 max-w-2xl">
+                                    Dengan ini kami menyatakan sanggup menyelenggarakan pelayanan publik sesuai standar yang ditetapkan secara transparan, akuntabel, dan bebas dari korupsi.
+                                </p>
+                            </div>
+                            <div class="hidden sm:flex w-14 h-14 rounded-2xl bg-white/15 border border-amber-300/60 items-center justify-center flex-shrink-0">
+                                <i class="fa-solid fa-scale-balanced text-2xl text-amber-300"></i>
+                            </div>
+                        </div>
+
+                        <div class="info-card rounded-2xl p-4 flex flex-col justify-center flex-grow">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-amber-600 text-white flex items-center justify-center text-xs">
+                                        <i class="fa-solid fa-route"></i>
+                                    </span>
+                                    <h4 id="display-alur-title" class="text-sm font-black font-outfit uppercase text-kejati-dark tracking-wider">
+                                        Alur Kunjungan & Standar Pelayanan Tamu
+                                    </h4>
+                                </div>
+                                <span id="display-alur-badge" class="text-[10px] font-black uppercase text-kejati-primary bg-emerald-100 px-2.5 py-0.5 rounded-full">
+                                    4 Langkah Mudah
+                                </span>
+                            </div>
+
+                            <div id="alur-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 flex-shrink-0">
+                            <div class="info-card-gold rounded-2xl p-3 flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center text-base flex-shrink-0">
+                                    <i class="fa-solid fa-ban"></i>
+                                </div>
+                                <div>
+                                    <span id="display-j1-label" class="text-[10px] font-black uppercase text-amber-800 block">Zero Pungli</span>
+                                    <p id="display-j1-text" class="text-xs font-extrabold text-slate-800 leading-tight">Seluruh Layanan PTSP 100% Gratis</p>
+                                </div>
+                            </div>
+
+                            <div class="info-card rounded-2xl p-3 flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-kejati-primary text-white flex items-center justify-center text-base flex-shrink-0">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                </div>
+                                <div>
+                                    <span id="display-j2-label" class="text-[10px] font-black uppercase text-kejati-primary block">Aman & Tertib</span>
+                                    <p id="display-j2-text" class="text-xs font-extrabold text-slate-800 leading-tight">Berpakaian Rapi, Sopan & Patuhi Protokol</p>
+                                </div>
+                            </div>
+
+                            <div class="info-card rounded-2xl p-3 flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center text-base flex-shrink-0">
+                                    <i class="fa-solid fa-star-half-stroke"></i>
+                                </div>
+                                <div>
+                                    <span id="display-j3-label" class="text-[10px] font-black uppercase text-sky-700 block">Survei Kepuasan</span>
+                                    <p id="display-j3-text" class="text-xs font-extrabold text-slate-800 leading-tight">Beri Penilaian Layanan di Loket PTSP</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SPLITTER HANDLE -->
+        <div id="split-resizer" class="resizer-handle hidden lg:flex" title="Geser untuk mengatur lebar layar TV">
+            <div class="resizer-bar"></div>
+        </div>
+
+        <!-- SECTION B: SMART DIGITAL TV & HIMBAUAN LOKER (100% DATA GOOGLE SHEETS) -->
+        <section id="media-section" style="width: 37%;" class="flex flex-col gap-3 h-full min-w-[280px] pb-1">
+            
+            <!-- MODERN SMART OLED TV -->
+            <div id="youtube-card" class="smart-tv-chassis rounded-2xl p-3 flex flex-col justify-between flex-grow overflow-hidden text-white">
+                
+                <!-- Top TV Header -->
+                <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-700/80 gap-2 flex-wrap">
+                    <div class="flex items-center gap-2">
+                        <div class="flex items-end gap-[2px] h-3.5 px-1.5 py-0.5 bg-slate-900 rounded-md border border-slate-700">
+                            <span class="w-[3px] bg-red-500 rounded-full animate-eq-1"></span>
+                            <span class="w-[3px] bg-amber-400 rounded-full animate-eq-2"></span>
+                            <span class="w-[3px] bg-emerald-400 rounded-full animate-eq-3"></span>
+                        </div>
+                        <span class="text-xs font-black uppercase text-white tracking-wider flex items-center gap-1.5 font-outfit">
+                            <i class="fa-solid fa-tv text-amber-400 text-sm"></i> KEJATI NTB TV
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full bg-red-600 text-[9px] font-black uppercase tracking-widest text-white">
+                            ON AIR
+                        </span>
+                    </div>
+
+                    <!-- Kontrol Ukuran Layar TV -->
+                    <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-700">
+                        <button onclick="setMediaWidth(28)" class="size-preset-btn px-2 py-0.5 text-[10px] font-extrabold rounded-lg text-slate-300 hover:bg-slate-800" data-size="28">Kecil</button>
+                        <button onclick="setMediaWidth(37)" class="size-preset-btn px-2 py-0.5 text-[10px] font-extrabold rounded-lg bg-emerald-600 text-white" data-size="37">Normal</button>
+                        <button onclick="setMediaWidth(52)" class="size-preset-btn px-2 py-0.5 text-[10px] font-extrabold rounded-lg text-slate-300 hover:bg-slate-800" data-size="52">Besar</button>
+                        <button onclick="toggleVideoExpand()" id="btn-expand-video" class="px-2 py-0.5 text-[10px] font-extrabold rounded-lg text-amber-400 hover:bg-slate-800" title="Perbesar Tinggi Layar TV">
+                            <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+                        </button>
+                        <button onclick="toggleTvTheaterMode()" id="btn-theater-tv" class="px-2 py-0.5 text-[10px] font-extrabold rounded-lg text-emerald-400 hover:bg-slate-800" title="Mode Theater TV">
+                            <i class="fa-solid fa-expand"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Layar YouTube TV -->
+                <div class="smart-tv-screen-bezel w-full flex-grow min-h-[190px] rounded-xl overflow-hidden group">
+                    <div id="youtube-player-host" class="w-full h-full"></div>
+
+                    <!-- Tombol Suara & Reload TV (Muncul saat hover) -->
+                    <div class="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                        <button onclick="toggleTvMute()" id="btn-tv-mute" class="px-2.5 py-1.5 rounded-lg bg-slate-950/90 hover:bg-emerald-600 text-white border border-white/20 text-[10px] font-black flex items-center gap-1.5">
+                            <i id="icon-tv-mute" class="fa-solid fa-volume-xmark text-amber-400"></i>
+                            <span id="text-tv-mute">Unmute</span>
+                        </button>
+                        <button onclick="reloadTvStream()" class="w-7 h-7 rounded-lg bg-slate-950/90 hover:bg-emerald-600 text-white border border-white/20 text-[10px] flex items-center justify-center" title="Muat Ulang Siaran TV">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- Overlay Pemulihan Otomatis Jika Video Dibatasi -->
+                    <div id="tv-status-overlay" class="hidden absolute inset-0 z-20 bg-slate-950/95 flex flex-col items-center justify-center p-4 text-center">
+                        <i class="fa-solid fa-satellite-dish text-amber-400 text-2xl mb-2"></i>
+                        <p id="tv-status-msg" class="text-xs font-black text-white uppercase tracking-wider">Mengalihkan ke Saluran Cadangan...</p>
+                    </div>
+                </div>
+
+                <!-- Bezel Bawah TV -->
+                <div class="mt-2 px-3 py-1.5 bg-slate-900 rounded-xl border border-slate-700/80 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 overflow-hidden">
+                        <span class="tv-power-led flex-shrink-0"></span>
+                        <div class="truncate">
+                            <p id="display-yt-title" class="text-[11px] font-black text-white truncate leading-tight">Saluran Resmi Kejaksaan Tinggi NTB</p>
+                            <p id="display-yt-subtitle" class="text-[9px] text-emerald-300 font-bold truncate">Dikendalikan Otomatis dari Google Sheets</p>
+                        </div>
+                    </div>
+                    <button onclick="syncFromGoogleSheets(true)" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-600 border border-emerald-500 text-[10px] font-bold text-white rounded-lg flex-shrink-0" title="Tarik pembaruan terbaru dari Google Sheets">
+                        <i class="fa-solid fa-rotate mr-1"></i> Sync Sheet
+                    </button>
+                </div>
+            </div>
+
+            <!-- HIMBAUAN LOKER (Dari Google Sheets) -->
+            <div id="locker-notice-box" class="locker-banner rounded-2xl p-3 text-white flex items-center gap-3 flex-shrink-0">
+                <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0 text-white text-xl border border-white/40">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+                <div>
+                    <span id="display-loker-badge" class="bg-white text-amber-800 text-[9px] font-black uppercase px-2 py-0.5 rounded-md tracking-wider">
+                        HIMBAUAN KEPADA PENGUNJUNG
+                    </span>
+                    <h3 id="display-loker-title" class="text-xs lg:text-sm font-black font-outfit uppercase leading-tight text-amber-50 mt-0.5">
+                        Harap Menitipkan Barang Elektronik & Handphone
+                    </h3>
+                    <p id="display-loker-desc" class="text-[10px] text-amber-100 font-semibold leading-tight mt-0.5">
+                        Demi kenyamanan dan keamanan area pelayanan terbatas, silakan gunakan loker penyimpanan di area PTSP / Penerima Tamu.
+                    </p>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER RUNNING TEXT & ACTIONS -->
+    <footer class="w-full header-bar border-t-2 border-kejati-border flex-shrink-0 z-30 relative">
+        <div class="max-w-[1920px] mx-auto flex items-center justify-between">
+            
+            <div class="bg-kejati-primary text-white font-black px-4 py-2 flex items-center gap-2 flex-shrink-0 z-10">
+                <i class="fa-solid fa-bullhorn text-sm"></i>
+                <span class="uppercase tracking-wider text-xs font-outfit">PENGUMUMAN:</span>
+            </div>
+
+            <div class="overflow-hidden whitespace-nowrap w-full py-2 relative flex items-center bg-white">
+                <div id="running-text" class="inline-block animate-marquee text-xs lg:text-sm font-bold text-kejati-dark tracking-wide">
+                    Selamat Datang di Papan Informasi Digital Kejaksaan Tinggi Nusa Tenggara Barat • Selalu Utamakan Pelayanan Prima, Integritas, dan Transparansi (WBK/WBBM).
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 px-3 flex-shrink-0 z-10 border-l-2 border-kejati-border bg-white py-1">
+                <button onclick="syncFromGoogleSheets(true)" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-[10px] font-black text-slate-600" title="Klik untuk sinkronisasi manual dengan Google Sheets">
+                    <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <span id="sync-status-text">Menghubungkan...</span>
+                </button>
+                <button onclick="swapMainPanels()" class="p-2 hover:bg-kejati-light text-kejati-primary rounded-xl border border-kejati-border" title="Tukar Posisi Kiri / Kanan">
+                    <i class="fa-solid fa-right-left text-sm"></i>
+                </button>
+                <button onclick="toggleFullscreen()" class="p-2 hover:bg-kejati-light text-kejati-primary rounded-xl border border-kejati-border" title="Layar Penuh TV">
+                    <i class="fa-solid fa-expand text-sm"></i>
+                </button>
+                <button onclick="openClockModal()" class="p-2 bg-kejati-light hover:bg-emerald-200 text-kejati-primary rounded-xl border border-kejati-border" title="Pengaturan Jam Layar">
+                    <i class="fa-regular fa-clock text-sm"></i>
+                </button>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- MODAL PENGATURAN JAM SAJA -->
+    <div id="clock-modal" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center hidden">
+        <div class="bg-white border-2 border-kejati-primary rounded-2xl w-full max-w-md shadow-2xl overflow-hidden m-4">
+            
+            <div class="px-5 py-3.5 bg-kejati-primary text-white flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-regular fa-clock text-amber-300 text-lg"></i>
+                    <div>
+                        <h2 class="text-base font-bold font-outfit leading-tight">Pengaturan Jam Layar</h2>
+                        <p class="text-[10px] text-emerald-100">Konten jadwal & TV diatur sepenuhnya lewat Google Sheets</p>
+                    </div>
+                </div>
+                <button onclick="closeClockModal()" class="text-white/80 hover:text-white text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 bg-slate-50">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Mode Waktu Layar</label>
+                    <select id="input-clock-mode" onchange="toggleManualTimeInputs()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:border-kejati-primary outline-none">
+                        <option value="auto">Otomatis (Ikuti Jam Perangkat / Internet)</option>
+                        <option value="manual">Manual (Atur Tanggal & Jam Sendiri)</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Manual</label>
+                        <input type="text" id="input-manual-date" placeholder="DD-MM-YYYY" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:border-kejati-primary outline-none disabled:bg-slate-200 disabled:text-slate-400">
+                        <span class="text-[10px] text-slate-400">Contoh: 10-12-2026</span>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Jam Manual (24 Jam)</label>
+                        <input type="text" id="input-manual-time" placeholder="JJ:MM:DD" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:border-kejati-primary outline-none disabled:bg-slate-200 disabled:text-slate-400">
+                        <span class="text-[10px] text-slate-400">Contoh: 07:30:00</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Label Jam Operasional Piket</label>
+                    <input type="text" id="input-duty-hours" placeholder="07.00 - 16.00 WITA" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:border-kejati-primary outline-none">
+                </div>
+            </div>
+
+            <div class="px-5 py-3 bg-slate-100 border-t border-slate-200 flex justify-end gap-2">
+                <button onclick="closeClockModal()" class="px-4 py-2 bg-slate-300 hover:bg-slate-400 rounded-xl text-xs font-bold text-slate-700">Batal</button>
+                <button onclick="saveClockSettings()" class="px-5 py-2 bg-kejati-primary hover:bg-emerald-800 text-white font-bold rounded-xl text-xs shadow-sm">
+                    Simpan Jam
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT ENGINE (RINGAN & 100% GOOGLE SHEETS) -->
+    <script>
+        // URL WEB APP GOOGLE APPS SCRIPT ANDA
+        const GOOGLE_SHEET_API_URL = "https://script.googleusercontent.com/macros/echo?user_content_key=AUkAhnQTrlHa0qdgDfghbbn_xHVPffMgdpqEW8TxbHltvHGQqh4vY3-XwRbFlgPHMDrk5qxkCqdOZzMfWTm90K2kYA-Bcw94xC0b_tVJ7kVyVvSGmjf6-POz7xqBY_QneMzOAGxfF3Cb91GiCmXaKeetNpwbmJgtPjbn2a33HOil4t2OG6lv79juE9BVeN7WV7LmIp1PSNWrq5PPRtC7G6giCIOVpJOgDKzeP_URFkkaJ9SdSGN654s2snwUDPPqQs1e48tXFLhvR2rh3qFPcmeZIxBWg5Fw_Q&lib=MqBpudvQgD7xkac5wPY_86m9In5uoXW31";
+        const SYNC_INTERVAL_MS = 60000;
+
+        const FALLBACK_YOUTUBE_VIDEOS = ["9689Bhx7N2A"];
+        let fallbackVideoIndex = 0;
+
+        const DEFAULT_LOGO_URL = "https://www.kejaksaan.go.id/assets/img/webphada.png";
+        const FALLBACK_LOGO_SVG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+                <circle cx="100" cy="100" r="92" fill="#047857" stroke="#f59e0b" stroke-width="8"/>
+                <text x="100" y="96" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="22">KEJAKSAAN</text>
+                <text x="100" y="122" text-anchor="middle" fill="#fef3c7" font-family="sans-serif" font-weight="800" font-size="16">RI • NTB</text>
+            </svg>`
+        );
+
+        const defaultSchedule = [
+            { dayName: "SENIN", dateLabel: "Hari Ke-1", officers: [{ role: "PENGAWAS PIKET", type: "pengawas", name: "Memuat dari Sheet...", nip: "-", position: "-" }] },
+            { dayName: "SELASA", dateLabel: "Hari Ke-2", officers: [{ role: "PENGAWAS PIKET", type: "pengawas", name: "Memuat dari Sheet...", nip: "-", position: "-" }] },
+            { dayName: "RABU", dateLabel: "Hari Ke-3", officers: [{ role: "PENGAWAS PIKET", type: "pengawas", name: "Memuat dari Sheet...", nip: "-", position: "-" }] },
+            { dayName: "KAMIS", dateLabel: "Hari Ke-4", officers: [{ role: "PENGAWAS PIKET", type: "pengawas", name: "Memuat dari Sheet...", nip: "-", position: "-" }] }
+        ];
+
+        const defaultServices = [
+            { title: "Pelayanan Hukum (DATUN)", badge: "Gratis", description: "Konsultasi dan bantuan hukum bidang Perdata & Tata Usaha Negara.", footer: "Loket DATUN / PTSP", theme: "hijau" },
+            { title: "Pengaduan Masyarakat (LAPDU)", badge: "Rahasia", description: "Penerimaan laporan dugaan tindak pidana korupsi & pelanggaran hukum.", footer: "Identitas Dilindungi", theme: "emas" },
+            { title: "Informasi Perkara & Surat", badge: "Transparan", description: "Layanan pengecekan status perkara Pidum & Pidsus serta persuratan.", footer: "Respon Cepat", theme: "biru" },
+            { title: "Penerangan Hukum & Intelijen", badge: "Edukasi", description: "Program Jaksa Masuk Sekolah (JMS), Jaksa Menyapa, dan Jaga Desa.", footer: "Bidang Intelijen", theme: "teal" },
+            { title: "Besuk & Barang Bukti", badge: "Bebas Pungli", description: "Pengurusan izin besuk tahanan dan pengambilan barang bukti.", footer: "Tanpa Biaya", theme: "indigo" },
+            { title: "Whistle Blowing System (WBS)", badge: "Pengawasan", description: "Kanal pelaporan pelanggaran disiplin, kode etik, atau pungli.", footer: "Bidang Pengawasan", theme: "merah" }
+        ];
+
+        const defaultGuestFlow = [
+            { step: "01", title: "Registrasi PTSP", description: "Lapor maksud kunjungan ke petugas PTSP & tunjukkan identitas resmi.", footer: "Meja Penerima Tamu", theme: "hijau" },
+            { step: "02", title: "Titip Elektronik", description: "Titipkan handphone & perangkat elektronik di loker penyimpanan berkunci.", footer: "Area Loker Aman", theme: "emas" },
+            { step: "03", title: "Kartu Visitor Pass", description: "Terima dan kenakan kartu tanda pengenal tamu selama di kantor.", footer: "Wajib Dikenakan", theme: "hijau" },
+            { step: "04", title: "Layanan Prima", description: "Menuju ruang/loket layanan sesuai tujuan dengan pendampingan petugas.", footer: "Cepat & Humanis", theme: "hijau" }
+        ];
+
+        const SERVICE_THEME_STYLES = {
+            hijau:  { card: 'info-card',      iconBg: 'bg-kejati-primary', icon: 'fa-handshake-angle', badge: 'bg-emerald-100 text-kejati-primary', title: 'text-kejati-dark', desc: 'text-slate-600', foot: 'text-kejati-primary border-emerald-200', footIcon: 'fa-circle-check' },
+            emas:   { card: 'info-card-gold', iconBg: 'bg-amber-600',      icon: 'fa-bullhorn',        badge: 'bg-amber-200 text-amber-900',        title: 'text-amber-950',   desc: 'text-slate-700', foot: 'text-amber-800 border-amber-300',        footIcon: 'fa-lock' },
+            biru:   { card: 'info-card',      iconBg: 'bg-sky-600',        icon: 'fa-file-shield',     badge: 'bg-sky-100 text-sky-800',            title: 'text-kejati-dark', desc: 'text-slate-600', foot: 'text-sky-700 border-emerald-200',        footIcon: 'fa-bolt' },
+            teal:   { card: 'info-card',      iconBg: 'bg-teal-600',       icon: 'fa-graduation-cap',  badge: 'bg-teal-100 text-teal-800',          title: 'text-kejati-dark', desc: 'text-slate-600', foot: 'text-emerald-700 border-emerald-200',    footIcon: 'fa-compass' },
+            indigo: { card: 'info-card',      iconBg: 'bg-indigo-600',     icon: 'fa-id-card-clip',    badge: 'bg-indigo-100 text-indigo-800',      title: 'text-kejati-dark', desc: 'text-slate-600', foot: 'text-indigo-700 border-emerald-200',     footIcon: 'fa-hand-holding-heart' },
+            merah:  { card: 'info-card-gold', iconBg: 'bg-red-600',        icon: 'fa-user-secret',     badge: 'bg-red-100 text-red-800',            title: 'text-amber-950',   desc: 'text-slate-700', foot: 'text-red-700 border-amber-300',          footIcon: 'fa-shield' }
+        };
+
+        const FLOW_ICONS = ['fa-id-card', 'fa-vault', 'fa-address-card', 'fa-user-check'];
+
+        const SLIDE_META = [
+            { id: 0, shortLabel: "Piket",        defaultTitle: "Papan Penugasan Piket 4 Hari",                      icon: "fa-clipboard-user" },
+            { id: 1, shortLabel: "Layanan PTSP", defaultTitle: "Layanan Publik Terpadu (PTSP) & Jam Pelayanan",     icon: "fa-handshake-angle" },
+            { id: 2, shortLabel: "WBK & Alur",   defaultTitle: "Zona Integritas (WBK/WBBM) & Alur Kunjungan Tamu",  icon: "fa-scale-balanced" }
+        ];
+
+        let state = {
+            badgeHeader: "KEJAKSAAN RI",
+            subtitleHeader: "Papan Informasi Digital & Jadwal Piket",
+            officeName: "KEJAKSAAN TINGGI NUSA TENGGARA BARAT",
+            logoUrl: DEFAULT_LOGO_URL,
+            youtubeVideoUrl: "https://www.youtube.com/watch?v=9689Bhx7N2A",
+            youtubeTitle: "Saluran Resmi Kejaksaan Tinggi NTB",
+            youtubeSubtitle: "Dikendalikan Otomatis dari Google Sheets",
+            locker: {
+                badge: "HIMBAUAN KEPADA PENGUNJUNG",
+                title: "Harap Menitipkan Barang Elektronik & Handphone",
+                desc: "Demi kenyamanan dan keamanan area pelayanan terbatas, silakan gunakan loker penyimpanan di area PTSP / Penerima Tamu."
+            },
+            runningText: "Selamat Datang di Papan Informasi Digital Kejaksaan Tinggi Nusa Tenggara Barat • Selalu Utamakan Pelayanan Prima, Integritas, dan Transparansi (WBK/WBBM).",
+            ptsp: {
+                badge: "PTSP KEJATI NTB",
+                title: "Pelayanan Terpadu Satu Pintu — Cepat, Akuntabel & Tanpa Biaya",
+                monThu: "08.00 – 16.00 WITA",
+                fri: "08.00 – 16.30 WITA",
+                hotlineLabel: "Hotline & Informasi PTSP",
+                hotline: "Call Center Kejaksaan 1500-222 • PTSP Kejati NTB",
+                web: "kejati-ntb.kejaksaan.go.id",
+                address: "Jl. Langko No. 75, Mataram, NTB"
+            },
+            wbk: {
+                badge: "ZONA INTEGRITAS • MENUJU WBK / WBBM",
+                subbadge: "Kejaksaan Tinggi NTB",
+                title: "Tolak Gratifikasi, Pungli & Suap — Melayani Sepenuh Hati",
+                maklumat: "Dengan ini kami menyatakan sanggup menyelenggarakan pelayanan publik sesuai standar yang ditetapkan secara transparan, akuntabel, dan bebas dari korupsi.",
+                alurTitle: "Alur Kunjungan & Standar Pelayanan Tamu",
+                alurBadge: "4 Langkah Mudah",
+                j1Label: "Zero Pungli",      j1Text: "Seluruh Layanan PTSP 100% Gratis",
+                j2Label: "Aman & Tertib",    j2Text: "Berpakaian Rapi, Sopan & Patuhi Protokol",
+                j3Label: "Survei Kepuasan",  j3Text: "Beri Penilaian Layanan di Loket PTSP"
+            },
+            slideTitles: [
+                "Papan Penugasan Piket 4 Hari",
+                "Layanan Publik Terpadu (PTSP) & Jam Pelayanan",
+                "Zona Integritas (WBK/WBBM) & Alur Kunjungan Tamu"
+            ],
+            slideSettings: {
+                autoPlay: true,
+                durationSec: 12,
+                enabledSlides: [true, true, true]
+            },
+            timeSettings: {
+                mode: "auto",
+                offsetMs: 0,
+                dutyHours: "07.00 - 16.00 WITA"
+            },
+            layout: {
+                mediaWidthPercent: 37,
+                swapped: false,
+                videoExpanded: false
+            },
+            schedule: [],
+            services: [],
+            guestFlow: []
+        };
+
+        let lastRenderedYouTubeKey = "";
+        let lastRenderedLogoUrl = "";
+        let lastSyncedPayloadHash = "";
+
+        // ========== SMART YOUTUBE PLAYER ENGINE ==========
+        let ytPlayer = null;
+        let isYtApiReady = false;
+        let isTvMuted = true;
+        let isTvTheater = false;
+        let pendingYtConfig = null;
+
+        (function loadYouTubeIframeAPI() {
+            const tag = document.createElement('script');
+            tag.src = "https://www.youtube.com/iframe_api";
+            document.head.appendChild(tag);
+        })();
+
+        window.onYouTubeIframeAPIReady = function() {
+            isYtApiReady = true;
+            if (pendingYtConfig) createOrLoadYouTubePlayer(pendingYtConfig);
+        };
+
+        function parseYouTubeInput(urlOrId) {
+            if (!urlOrId) return { type: 'video', id: FALLBACK_YOUTUBE_VIDEOS[0] };
+            const clean = String(urlOrId).trim();
+
+            if (/youtube\.com\/playlist/i.test(clean)) {
+                const listMatch = clean.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+                if (listMatch && listMatch[1]) return { type: 'playlist', id: listMatch[1] };
+            }
+            if (/^(PL|UU|OL)[a-zA-Z0-9_-]{10,}$/.test(clean)) return { type: 'playlist', id: clean };
+
+            const videoMatch = clean.match(/(?:youtu\.be\/|(?:www\.|m\.|music\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|v\/|shorts\/|live\/))([a-zA-Z0-9_-]{11})/i);
+            if (videoMatch && videoMatch[1]) return { type: 'video', id: videoMatch[1] };
+            if (/^[a-zA-Z0-9_-]{11}$/.test(clean)) return { type: 'video', id: clean };
+
+            return { type: 'video', id: FALLBACK_YOUTUBE_VIDEOS[0] };
+        }
+
+        function showTvStatusOverlay(show, message = "") {
+            const overlay = document.getElementById('tv-status-overlay');
+            const msgEl = document.getElementById('tv-status-msg');
+            if (!overlay) return;
+            if (show) {
+                if (msgEl && message) msgEl.innerText = message;
+                overlay.classList.remove('hidden');
+            } else {
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function createOrLoadYouTubePlayer(parsed) {
+            const host = document.getElementById('youtube-player-host');
+            if (!host) return;
+
+            if (!isYtApiReady || typeof YT === 'undefined' || !YT.Player) {
+                pendingYtConfig = parsed;
+                const srcUrl = parsed.type === 'playlist'
+                    ? `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(parsed.id)}&autoplay=1&mute=1&loop=1&rel=0&playsinline=1`
+                    : `https://www.youtube.com/embed/${encodeURIComponent(parsed.id)}?autoplay=1&mute=1&loop=1&playlist=${encodeURIComponent(parsed.id)}&rel=0&playsinline=1`;
+                host.innerHTML = `<iframe class="w-full h-full" src="${srcUrl}" title="Kejati NTB TV" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+                return;
+            }
+
+            if (ytPlayer && typeof ytPlayer.destroy === 'function') {
+                try { ytPlayer.destroy(); } catch (e) {}
+                ytPlayer = null;
+            }
+            host.innerHTML = `<div id="yt-api-player-mount" class="w-full h-full"></div>`;
+
+            const playerVars = {
+                autoplay: 1,
+                mute: isTvMuted ? 1 : 0,
+                loop: 1,
+                rel: 0,
+                modestbranding: 1,
+                playsinline: 1
+            };
+
+            if (parsed.type === 'playlist') {
+                playerVars.listType = 'playlist';
+                playerVars.list = parsed.id;
+            } else {
+                playerVars.playlist = parsed.id;
+            }
+
+            ytPlayer = new YT.Player('yt-api-player-mount', {
+                width: '100%',
+                height: '100%',
+                videoId: parsed.type === 'video' ? parsed.id : undefined,
+                playerVars: playerVars,
+                events: {
+                    onReady: (e) => {
+                        showTvStatusOverlay(false);
+                        if (isTvMuted) e.target.mute();
+                        e.target.playVideo();
+                    },
+                    onStateChange: (e) => {
+                        if (e.data === YT.PlayerState.PLAYING) showTvStatusOverlay(false);
+                        if (e.data === YT.PlayerState.ENDED && parsed.type === 'video') {
+                            e.target.seekTo(0);
+                            e.target.playVideo();
+                        }
+                    },
+                    onError: () => {
+                        const fallbackId = FALLBACK_YOUTUBE_VIDEOS[fallbackVideoIndex % FALLBACK_YOUTUBE_VIDEOS.length];
+                        fallbackVideoIndex++;
+                        showTvStatusOverlay(true, "Video Dibatasi • Mengalihkan ke Saluran Cadangan...");
+                        setTimeout(() => {
+                            lastRenderedYouTubeKey = `video:${fallbackId}`;
+                            createOrLoadYouTubePlayer({ type: 'video', id: fallbackId });
+                        }, 1800);
+                    }
+                }
+            });
+        }
+
+        function updateYouTubeEmbed(forceReload = false) {
+            const parsed = parseYouTubeInput(state.youtubeVideoUrl);
+            const key = `${parsed.type}:${parsed.id}`;
+            if (!forceReload && key === lastRenderedYouTubeKey) return;
+            lastRenderedYouTubeKey = key;
+            showTvStatusOverlay(false);
+            createOrLoadYouTubePlayer(parsed);
+        }
+
+        function toggleTvMute() {
+            isTvMuted = !isTvMuted;
+            if (ytPlayer && typeof ytPlayer.mute === 'function') {
+                if (isTvMuted) ytPlayer.mute();
+                else { ytPlayer.unMute(); ytPlayer.setVolume(85); }
+            }
+            const icon = document.getElementById('icon-tv-mute');
+            const text = document.getElementById('text-tv-mute');
+            icon.className = isTvMuted ? "fa-solid fa-volume-xmark text-amber-400" : "fa-solid fa-volume-high text-emerald-400";
+            text.innerText = isTvMuted ? "Unmute" : "Suara Aktif";
+        }
+
+        function reloadTvStream() {
+            updateYouTubeEmbed(true);
+        }
+
+        function toggleTvTheaterMode() {
+            const tvCard = document.getElementById('youtube-card');
+            const btn = document.getElementById('btn-theater-tv');
+            isTvTheater = !isTvTheater;
+            tvCard.classList.toggle('tv-theater-full', isTvTheater);
+            btn.innerHTML = isTvTheater ? '<i class="fa-solid fa-compress"></i>' : '<i class="fa-solid fa-expand"></i>';
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function isYes(val, defaultVal = true) {
+            if (val === undefined || val === null || String(val).trim() === '') return defaultVal;
+            const v = String(val).trim().toUpperCase();
+            return !(v === 'TIDAK' || v === 'NO' || v === 'FALSE' || v === '0' || v === 'NONAKTIF');
+        }
+
+        // ========== GOOGLE SHEETS AUTO-SYNC ENGINE ==========
+        function setSyncBadge(status, text) {
+            const dot = document.getElementById('sync-status-dot');
+            const label = document.getElementById('sync-status-text');
+            if (!dot || !label) return;
+            dot.className = 'w-2 h-2 rounded-full ' + (
+                status === 'online' ? 'bg-emerald-500' :
+                status === 'syncing' ? 'bg-sky-500 animate-ping' : 'bg-amber-500'
+            );
+            label.innerText = text;
+        }
+
+        async function syncFromGoogleSheets(forceApply = false) {
+            const apiUrl = (GOOGLE_SHEET_API_URL || '').trim();
+            if (!apiUrl) return false;
+
+            if (forceApply) setSyncBadge('syncing', 'Menyinkronkan...');
+
+            try {
+                const separator = apiUrl.includes('?') ? '&' : '?';
+                const response = await fetch(`${apiUrl}${separator}t=${Date.now()}`, { method: 'GET', cache: 'no-store' });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+
+                const data = await response.json();
+                const compareData = {
+                    settings: data.settings || {},
+                    schedule: data.schedule || [],
+                    services: data.services || [],
+                    guestFlow: data.guestFlow || []
+                };
+                const payloadHash = JSON.stringify(compareData);
+
+                const now = getEffectiveNow();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+
+                if (!forceApply && payloadHash === lastSyncedPayloadHash) {
+                    setSyncBadge('online', `Sheet Aktif • ${hh}:${mm}`);
+                    return true;
+                }
+
+                lastSyncedPayloadHash = payloadHash;
+                let slideConfigChanged = false;
+
+                if (data.settings) {
+                    const s = data.settings;
+                    if (s.BADGE_HEADER) state.badgeHeader = s.BADGE_HEADER;
+                    if (s.SUBJUDUL_HEADER) state.subtitleHeader = s.SUBJUDUL_HEADER;
+                    if (s.NAMA_INSTANSI) state.officeName = s.NAMA_INSTANSI;
+                    if (s.LOGO_URL) state.logoUrl = s.LOGO_URL;
+
+                    if (s.YOUTUBE_URL || s.YOUTUBE_ID) state.youtubeVideoUrl = s.YOUTUBE_URL || s.YOUTUBE_ID;
+                    if (s.YOUTUBE_JUDUL) state.youtubeTitle = s.YOUTUBE_JUDUL;
+                    if (s.YOUTUBE_SUBJUDUL) state.youtubeSubtitle = s.YOUTUBE_SUBJUDUL;
+
+                    if (s.LOKER_BADGE) state.locker.badge = s.LOKER_BADGE;
+                    if (s.LOKER_JUDUL) state.locker.title = s.LOKER_JUDUL;
+                    if (s.LOKER_DESKRIPSI) state.locker.desc = s.LOKER_DESKRIPSI;
+
+                    if (s.RUNNING_TEXT) state.runningText = s.RUNNING_TEXT;
+                    if (s.JAM_PIKET && !state.timeSettings.manualDutyOverride) {
+                        state.timeSettings.dutyHours = s.JAM_PIKET;
+                    }
+
+                    if (s.JUDUL_SLIDE_1) state.slideTitles[0] = s.JUDUL_SLIDE_1;
+                    if (s.JUDUL_SLIDE_2) state.slideTitles[1] = s.JUDUL_SLIDE_2;
+                    if (s.JUDUL_SLIDE_3) state.slideTitles[2] = s.JUDUL_SLIDE_3;
+
+                    if (s.PTSP_BADGE) state.ptsp.badge = s.PTSP_BADGE;
+                    if (s.PTSP_JUDUL) state.ptsp.title = s.PTSP_JUDUL;
+                    if (s.JAM_PTSP_SENIN_KAMIS) state.ptsp.monThu = s.JAM_PTSP_SENIN_KAMIS;
+                    if (s.JAM_PTSP_JUMAT) state.ptsp.fri = s.JAM_PTSP_JUMAT;
+                    if (s.HOTLINE_LABEL) state.ptsp.hotlineLabel = s.HOTLINE_LABEL;
+                    if (s.HOTLINE_PTSP) state.ptsp.hotline = s.HOTLINE_PTSP;
+                    if (s.WEBSITE) state.ptsp.web = s.WEBSITE;
+                    if (s.ALAMAT) state.ptsp.address = s.ALAMAT;
+
+                    if (s.WBK_BADGE) state.wbk.badge = s.WBK_BADGE;
+                    if (s.WBK_SUBBADGE) state.wbk.subbadge = s.WBK_SUBBADGE;
+                    if (s.WBK_JUDUL) state.wbk.title = s.WBK_JUDUL;
+                    if (s.MAKLUMAT) state.wbk.maklumat = s.MAKLUMAT;
+                    if (s.ALUR_JUDUL) state.wbk.alurTitle = s.ALUR_JUDUL;
+                    if (s.ALUR_BADGE) state.wbk.alurBadge = s.ALUR_BADGE;
+
+                    if (s.JAMINAN_1_LABEL) state.wbk.j1Label = s.JAMINAN_1_LABEL;
+                    if (s.JAMINAN_1_TEKS) state.wbk.j1Text = s.JAMINAN_1_TEKS;
+                    if (s.JAMINAN_2_LABEL) state.wbk.j2Label = s.JAMINAN_2_LABEL;
+                    if (s.JAMINAN_2_TEKS) state.wbk.j2Text = s.JAMINAN_2_TEKS;
+                    if (s.JAMINAN_3_LABEL) state.wbk.j3Label = s.JAMINAN_3_LABEL;
+                    if (s.JAMINAN_3_TEKS) state.wbk.j3Text = s.JAMINAN_3_TEKS;
+
+                    if (s.SLIDE_OTOMATIS !== undefined) {
+                        const newAuto = isYes(s.SLIDE_OTOMATIS, true);
+                        if (newAuto !== state.slideSettings.autoPlay) {
+                            state.slideSettings.autoPlay = newAuto;
+                            slideConfigChanged = true;
+                        }
+                    }
+                    if (s.DURASI_SLIDE_DETIK) {
+                        const newDur = Math.min(120, Math.max(4, parseInt(s.DURASI_SLIDE_DETIK, 10) || 12));
+                        if (newDur !== state.slideSettings.durationSec) {
+                            state.slideSettings.durationSec = newDur;
+                            slideConfigChanged = true;
+                        }
+                    }
+                    const newEnabled = [
+                        isYes(s.AKTIF_SLIDE_1, true),
+                        isYes(s.AKTIF_SLIDE_2, true),
+                        isYes(s.AKTIF_SLIDE_3, true)
+                    ];
+                    if (!newEnabled.some(Boolean)) newEnabled[0] = true;
+                    if (JSON.stringify(newEnabled) !== JSON.stringify(state.slideSettings.enabledSlides)) {
+                        state.slideSettings.enabledSlides = newEnabled;
+                        slideConfigChanged = true;
+                    }
+                }
+
+                if (Array.isArray(data.schedule) && data.schedule.length > 0) state.schedule = data.schedule;
+                if (Array.isArray(data.services) && data.services.length > 0) state.services = data.services;
+                if (Array.isArray(data.guestFlow) && data.guestFlow.length > 0) state.guestFlow = data.guestFlow;
+
+                syncCurrentDayHighlight();
+                applyAllLogos();
+                renderDashboard();
+                updateYouTubeEmbed();
+                persistState();
+
+                const activeIndices = getEnabledSlideIndices();
+                if (!activeIndices.includes(currentSlideIdx)) {
+                    currentSlideIdx = activeIndices[0];
+                    slideConfigChanged = true;
+                }
+                updateSlideHeaderAndView();
+                if (slideConfigChanged) restartSlideTimer();
+
+                setSyncBadge('online', `Sheet Aktif • ${hh}:${mm}`);
+                return true;
+            } catch (err) {
+                setSyncBadge('error', 'Offline (Cache)');
+                return false;
+            }
+        }
+
+        // ========== MULTI-SLIDE ENGINE ==========
+        let currentSlideIdx = 0;
+        let slideTimer = null;
+        let isModalOpen = false;
+
+        function getEnabledSlideIndices() {
+            const arr = Array.isArray(state.slideSettings.enabledSlides) ? state.slideSettings.enabledSlides : [true, true, true];
+            const enabled = [];
+            for (let i = 0; i < SLIDE_META.length; i++) {
+                if (arr[i] !== false) enabled.push(i);
+            }
+            return enabled.length > 0 ? enabled : [0];
+        }
+
+        function renderSlidePills() {
+            const pillsContainer = document.getElementById('slide-pills');
+            const enabled = getEnabledSlideIndices();
+            pillsContainer.innerHTML = '';
+
+            enabled.forEach((slideIdx) => {
+                const meta = SLIDE_META[slideIdx];
+                const isActive = slideIdx === currentSlideIdx;
+                pillsContainer.innerHTML += `
+                    <button
+                        onclick="goToSlide(${slideIdx})"
+                        class="px-2.5 py-0.5 rounded-lg text-[10px] font-black transition flex items-center gap-1 ${isActive ? 'bg-kejati-primary text-white' : 'text-slate-600 hover:bg-white'}"
+                    >
+                        <span>${slideIdx + 1}</span>
+                        <span class="hidden xl:inline">${meta.shortLabel}</span>
+                    </button>
+                `;
+            });
+        }
+
+        function updateSlideHeaderAndView() {
+            const meta = SLIDE_META[currentSlideIdx] || SLIDE_META[0];
+            const enabled = getEnabledSlideIndices();
+            const posInEnabled = Math.max(1, enabled.indexOf(currentSlideIdx) + 1);
+            const activeTitle = (state.slideTitles && state.slideTitles[currentSlideIdx]) || meta.defaultTitle;
+
+            document.getElementById('active-slide-title').innerText = activeTitle;
+            document.getElementById('active-slide-icon').innerHTML = `<i class="fa-solid ${meta.icon} text-xs"></i>`;
+            document.getElementById('active-slide-subtitle').innerText = state.slideSettings.autoPlay
+                ? `Slide ${posInEnabled}/${enabled.length} • Otomatis (${state.slideSettings.durationSec} dtk)`
+                : `Slide ${posInEnabled}/${enabled.length} • Dijeda`;
+
+            SLIDE_META.forEach((m) => {
+                const panel = document.getElementById(`slide-panel-${m.id}`);
+                if (panel) panel.classList.toggle('slide-active', m.id === currentSlideIdx);
+            });
+
+            const playPauseBtn = document.getElementById('btn-slide-playpause');
+            playPauseBtn.innerHTML = state.slideSettings.autoPlay ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+            playPauseBtn.className = state.slideSettings.autoPlay
+                ? 'w-6 h-6 rounded-lg bg-kejati-primary text-white flex items-center justify-center text-[10px]'
+                : 'w-6 h-6 rounded-lg bg-amber-500 text-white flex items-center justify-center text-[10px]';
+
+            renderSlidePills();
+        }
+
+        function restartSlideTimer() {
+            if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
+            const progressBar = document.getElementById('slide-progress-bar');
+            const enabled = getEnabledSlideIndices();
+            const durationSec = Math.max(4, Number(state.slideSettings.durationSec) || 12);
+
+            progressBar.style.transition = 'none';
+            progressBar.style.width = '0%';
+
+            if (!state.slideSettings.autoPlay || enabled.length <= 1 || isModalOpen) return;
+
+            void progressBar.offsetWidth;
+            progressBar.style.transition = `width ${durationSec}s linear`;
+            progressBar.style.width = '100%';
+
+            slideTimer = setTimeout(nextSlide, durationSec * 1000);
+        }
+
+        function goToSlide(idx) {
+            const enabled = getEnabledSlideIndices();
+            currentSlideIdx = enabled.includes(idx) ? idx : enabled[0];
+            updateSlideHeaderAndView();
+            restartSlideTimer();
+        }
+
+        function nextSlide() {
+            const enabled = getEnabledSlideIndices();
+            currentSlideIdx = enabled[(enabled.indexOf(currentSlideIdx) + 1) % enabled.length];
+            updateSlideHeaderAndView();
+            restartSlideTimer();
+        }
+
+        function prevSlide() {
+            const enabled = getEnabledSlideIndices();
+            currentSlideIdx = enabled[(enabled.indexOf(currentSlideIdx) - 1 + enabled.length) % enabled.length];
+            updateSlideHeaderAndView();
+            restartSlideTimer();
+        }
+
+        function toggleSlideAutoPlay() {
+            state.slideSettings.autoPlay = !state.slideSettings.autoPlay;
+            updateSlideHeaderAndView();
+            restartSlideTimer();
+        }
+
+        function applyAllLogos() {
+            const url = (state.logoUrl && state.logoUrl.trim() !== '') ? state.logoUrl.trim() : DEFAULT_LOGO_URL;
+            if (url === lastRenderedLogoUrl) return;
+            lastRenderedLogoUrl = url;
+            document.querySelectorAll('.kejaksaan-logo-img').forEach(img => {
+                img.onerror = function() { if (this.src !== FALLBACK_LOGO_SVG) this.src = FALLBACK_LOGO_SVG; };
+                img.src = url;
+            });
+        }
+
+        // ========== CLOCK & TIME SETTINGS ==========
+        function getEffectiveNow() {
+            if (state.timeSettings && state.timeSettings.mode === "manual") {
+                return new Date(Date.now() + (Number(state.timeSettings.offsetMs) || 0));
+            }
+            return new Date();
+        }
+
+        function parseManualDateTime(dateStr, timeStr) {
+            const cleanDate = (dateStr || '').trim();
+            const cleanTime = (timeStr || '').trim().replace(/\./g, ':');
+            const dmyMatch = cleanDate.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+            if (!dmyMatch) return null;
+
+            const day = parseInt(dmyMatch[1], 10);
+            const month = parseInt(dmyMatch[2], 10);
+            const year = parseInt(dmyMatch[3], 10);
+            if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+
+            const timeMatch = cleanTime.match(/^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?$/);
+            if (!timeMatch) return null;
+
+            const hour = parseInt(timeMatch[1], 10);
+            const minute = parseInt(timeMatch[2], 10);
+            const second = timeMatch[3] !== undefined ? parseInt(timeMatch[3], 10) : 0;
+            if (hour > 23 || minute > 59 || second > 59) return null;
+
+            const parsedDate = new Date(year, month - 1, day, hour, minute, second);
+            if (parsedDate.getFullYear() !== year || parsedDate.getMonth() !== month - 1 || parsedDate.getDate() !== day) return null;
+            return parsedDate;
+        }
+
+        function persistState() {
+            localStorage.setItem('kejati_piket_lite_v1', JSON.stringify(state));
+        }
+
+        function initApp() {
+            const savedState = localStorage.getItem('kejati_piket_lite_v1');
+            if (savedState) {
+                try {
+                    const parsed = JSON.parse(savedState);
+                    state = {
+                        ...state,
+                        ...parsed,
+                        locker: { ...state.locker, ...(parsed.locker || {}) },
+                        ptsp: { ...state.ptsp, ...(parsed.ptsp || {}) },
+                        wbk: { ...state.wbk, ...(parsed.wbk || {}) },
+                        slideSettings: { ...state.slideSettings, ...(parsed.slideSettings || {}) },
+                        timeSettings: { ...state.timeSettings, ...(parsed.timeSettings || {}) },
+                        layout: { ...state.layout, ...(parsed.layout || {}) }
+                    };
+                } catch(e) {}
+            }
+
+            if (!Array.isArray(state.schedule) || state.schedule.length === 0) state.schedule = defaultSchedule;
+            if (!Array.isArray(state.services) || state.services.length === 0) state.services = defaultServices;
+            if (!Array.isArray(state.guestFlow) || state.guestFlow.length === 0) state.guestFlow = defaultGuestFlow;
+
+            applyAllLogos();
+            syncCurrentDayHighlight();
+            applyLayoutSettings();
+            renderDashboard();
+            updateYouTubeEmbed();
+            setupSplitResizer();
+            startClock();
+
+            const enabled = getEnabledSlideIndices();
+            currentSlideIdx = enabled[0];
+            updateSlideHeaderAndView();
+            restartSlideTimer();
+
+            syncFromGoogleSheets(true);
+            setInterval(() => syncFromGoogleSheets(false), SYNC_INTERVAL_MS);
+        }
+
+        function applyLayoutSettings() {
+            const workspace = document.getElementById('main-workspace');
+            const scheduleSec = document.getElementById('schedule-section');
+            const resizer = document.getElementById('split-resizer');
+            const mediaSec = document.getElementById('media-section');
+            const lockerBox = document.getElementById('locker-notice-box');
+            const expandBtn = document.getElementById('btn-expand-video');
+
+            if (state.layout.swapped) {
+                workspace.appendChild(mediaSec);
+                workspace.appendChild(resizer);
+                workspace.appendChild(scheduleSec);
+            } else {
+                workspace.appendChild(scheduleSec);
+                workspace.appendChild(resizer);
+                workspace.appendChild(mediaSec);
+            }
+
+            if (window.innerWidth >= 1024) {
+                const mediaPct = Math.min(72, Math.max(22, Number(state.layout.mediaWidthPercent) || 37));
+                mediaSec.style.width = `calc(${mediaPct}% - 6px)`;
+                scheduleSec.style.width = `calc(${100 - mediaPct}% - 6px)`;
+            } else {
+                mediaSec.style.width = '100%';
+                scheduleSec.style.width = '100%';
+            }
+
+            document.querySelectorAll('.size-preset-btn').forEach(btn => {
+                const btnSize = Number(btn.getAttribute('data-size'));
+                const isActive = Math.abs(btnSize - state.layout.mediaWidthPercent) <= 1;
+                btn.className = isActive
+                    ? 'size-preset-btn px-2 py-0.5 text-[10px] font-extrabold rounded-lg bg-emerald-600 text-white'
+                    : 'size-preset-btn px-2 py-0.5 text-[10px] font-extrabold rounded-lg text-slate-300 hover:bg-slate-800';
+            });
+
+            lockerBox.classList.toggle('hidden', !!state.layout.videoExpanded);
+            expandBtn.innerHTML = state.layout.videoExpanded
+                ? '<i class="fa-solid fa-down-left-and-up-right-to-center"></i>'
+                : '<i class="fa-solid fa-up-right-and-down-left-from-center"></i>';
+        }
+
+        window.addEventListener('resize', applyLayoutSettings);
+
+        function setMediaWidth(percent) {
+            state.layout.mediaWidthPercent = percent;
+            applyLayoutSettings();
+            persistState();
+        }
+
+        function toggleVideoExpand() {
+            state.layout.videoExpanded = !state.layout.videoExpanded;
+            applyLayoutSettings();
+            persistState();
+        }
+
+        function swapMainPanels() {
+            state.layout.swapped = !state.layout.swapped;
+            applyLayoutSettings();
+            persistState();
+        }
+
+        function setupSplitResizer() {
+            const resizer = document.getElementById('split-resizer');
+            const workspace = document.getElementById('main-workspace');
+            let isResizing = false;
+
+            const startResize = () => {
+                isResizing = true;
+                resizer.classList.add('active');
+                document.body.style.cursor = 'col-resize';
+                document.querySelectorAll('iframe').forEach(f => f.style.pointerEvents = 'none');
+            };
+
+            const doResize = (clientX) => {
+                if (!isResizing) return;
+                const rect = workspace.getBoundingClientRect();
+                if (rect.width <= 0) return;
+                let leftPercent = ((clientX - rect.left) / rect.width) * 100;
+                let mediaPercent = state.layout.swapped ? leftPercent : (100 - leftPercent);
+                state.layout.mediaWidthPercent = Math.min(72, Math.max(22, Math.round(mediaPercent * 10) / 10));
+                applyLayoutSettings();
+            };
+
+            const stopResize = () => {
+                if (!isResizing) return;
+                isResizing = false;
+                resizer.classList.remove('active');
+                document.body.style.cursor = '';
+                document.querySelectorAll('iframe').forEach(f => f.style.pointerEvents = '');
+                persistState();
+            };
+
+            resizer.addEventListener('mousedown', startResize);
+            window.addEventListener('mousemove', (e) => doResize(e.clientX));
+            window.addEventListener('mouseup', stopResize);
+        }
+
+        function syncCurrentDayHighlight() {
+            const daysMap = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'];
+            const todayName = daysMap[getEffectiveNow().getDay()];
+            state.schedule.forEach(day => {
+                day.isToday = (day.dayName.toUpperCase() === todayName);
+            });
+        }
+
+        let lastTrackedDay = null;
+
+        function startClock() {
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+            function update() {
+                const now = getEffectiveNow();
+                const currentDayIndex = now.getDay();
+                
+                document.getElementById('clock-day').innerText = days[currentDayIndex];
+                document.getElementById('clock-date').innerText = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+                document.getElementById('clock-time').innerText = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+                document.getElementById('clock-tz-label').innerText = (state.timeSettings.mode === 'manual') ? 'WITA (MANUAL)' : 'WITA (UTC+8)';
+
+                if (lastTrackedDay !== null && lastTrackedDay !== currentDayIndex) {
+                    syncCurrentDayHighlight();
+                    renderDashboard();
+                }
+                lastTrackedDay = currentDayIndex;
+            }
+
+            update();
+            setInterval(update, 1000);
+        }
+
+        function getDefaultRoleLabel(idx) {
+            if (idx === 0) return 'PENGAWAS PIKET';
+            if (idx === 1) return 'WIRA PIKET';
+            return 'ANGGOTA PIKET ' + (idx - 1);
+        }
+
+        function renderServicesGrid() {
+            const container = document.getElementById('services-grid');
+            if (!container) return;
+            container.innerHTML = '';
+
+            state.services.forEach((srv) => {
+                const themeKey = (srv.theme || 'hijau').toLowerCase();
+                const st = SERVICE_THEME_STYLES[themeKey] || SERVICE_THEME_STYLES.hijau;
+                container.innerHTML += `
+                    <div class="${st.card} rounded-2xl p-3 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <div class="w-9 h-9 rounded-xl ${st.iconBg} text-white flex items-center justify-center text-base">
+                                    <i class="fa-solid ${st.icon}"></i>
+                                </div>
+                                ${srv.badge ? `<span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${st.badge}">${escapeHtml(srv.badge)}</span>` : ''}
+                            </div>
+                            <h4 class="text-sm font-black font-outfit ${st.title} uppercase">${escapeHtml(srv.title)}</h4>
+                            <p class="text-[11px] ${st.desc} font-semibold mt-1 leading-snug">${escapeHtml(srv.description)}</p>
+                        </div>
+                        <span class="text-[10px] font-black uppercase mt-2 pt-1.5 border-t ${st.foot}">
+                            <i class="fa-solid ${st.footIcon} mr-1"></i>${escapeHtml(srv.footer)}
+                        </span>
+                    </div>
+                `;
+            });
+        }
+
+        function renderGuestFlowGrid() {
+            const container = document.getElementById('alur-grid');
+            if (!container) return;
+            container.innerHTML = '';
+
+            state.guestFlow.forEach((item, idx) => {
+                const isGold = (item.theme || '').toLowerCase() === 'emas';
+                const icon = FLOW_ICONS[idx % FLOW_ICONS.length];
+                const numLabel = item.step || String(idx + 1).padStart(2, '0');
+
+                container.innerHTML += `
+                    <div class="${isGold ? 'bg-amber-50 border-amber-300 border-b-amber-500' : 'bg-white border-emerald-200 border-b-emerald-500'} rounded-2xl p-3 border border-b-4 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="${isGold ? 'bg-amber-600' : 'bg-kejati-primary'} w-8 h-8 rounded-xl text-white font-black font-outfit text-sm flex items-center justify-center">${escapeHtml(numLabel)}</span>
+                                <i class="fa-solid ${icon} ${isGold ? 'text-amber-600' : 'text-emerald-600'} text-xl"></i>
+                            </div>
+                            <h5 class="text-xs lg:text-sm font-black font-outfit uppercase ${isGold ? 'text-amber-950' : 'text-kejati-dark'}">${escapeHtml(item.title)}</h5>
+                            <p class="text-[11px] text-slate-600 font-semibold mt-1 leading-snug">${escapeHtml(item.description)}</p>
+                        </div>
+                        <span class="text-[9px] font-black uppercase ${isGold ? 'text-amber-800' : 'text-emerald-700'} mt-2">${escapeHtml(item.footer)}</span>
+                    </div>
+                `;
+            });
+        }
+
+        function renderDashboard() {
+            document.getElementById('display-badge-header').innerText = state.badgeHeader || 'KEJAKSAAN RI';
+            document.getElementById('display-subtitle-header').innerText = state.subtitleHeader || '';
+            document.getElementById('display-office-name').innerText = state.officeName || '';
+            document.getElementById('display-yt-title').innerText = state.youtubeTitle || '';
+            document.getElementById('display-yt-subtitle').innerText = state.youtubeSubtitle || '';
+            document.getElementById('display-loker-badge').innerText = state.locker.badge || '';
+            document.getElementById('display-loker-title').innerText = state.locker.title || '';
+            document.getElementById('display-loker-desc').innerText = state.locker.desc || '';
+            document.getElementById('running-text').innerText = state.runningText || '';
+
+            document.getElementById('display-ptsp-badge').innerText = state.ptsp.badge || '';
+            document.getElementById('display-ptsp-title').innerText = state.ptsp.title || '';
+            document.getElementById('display-ptsp-mon-thu').innerText = state.ptsp.monThu || '';
+            document.getElementById('display-ptsp-fri').innerText = state.ptsp.fri || '';
+            document.getElementById('display-hotline-label').innerText = state.ptsp.hotlineLabel || '';
+            document.getElementById('display-contact-hotline').innerText = state.ptsp.hotline || '';
+            document.getElementById('display-contact-web').innerText = state.ptsp.web || '';
+            document.getElementById('display-contact-address').innerText = state.ptsp.address || '';
+            renderServicesGrid();
+
+            document.getElementById('display-wbk-badge').innerText = state.wbk.badge || '';
+            document.getElementById('display-wbk-subbadge').innerText = state.wbk.subbadge || '';
+            document.getElementById('display-wbk-title').innerText = state.wbk.title || '';
+            document.getElementById('display-maklumat-text').innerText = state.wbk.maklumat || '';
+            document.getElementById('display-alur-title').innerText = state.wbk.alurTitle || '';
+            document.getElementById('display-alur-badge').innerText = state.wbk.alurBadge || '';
+            document.getElementById('display-j1-label').innerText = state.wbk.j1Label || '';
+            document.getElementById('display-j1-text').innerText = state.wbk.j1Text || '';
+            document.getElementById('display-j2-label').innerText = state.wbk.j2Label || '';
+            document.getElementById('display-j2-text').innerText = state.wbk.j2Text || '';
+            document.getElementById('display-j3-label').innerText = state.wbk.j3Label || '';
+            document.getElementById('display-j3-text').innerText = state.wbk.j3Text || '';
+            renderGuestFlowGrid();
+
+            const dutyHoursText = state.timeSettings.dutyHours || '07.00 - 16.00 WITA';
+            const gridContainer = document.getElementById('days-grid');
+            gridContainer.innerHTML = '';
+
+            state.schedule.forEach((dayData) => {
+                const isToday = dayData.isToday;
+                let officersHtml = '';
+
+                dayData.officers.forEach((off, idx) => {
+                    const isPengawas = idx === 0 || off.type === 'pengawas';
+                    const roleLabel = off.role || getDefaultRoleLabel(idx);
+                    const displayName = off.name && off.name.trim() !== '' ? escapeHtml(off.name) : '-';
+                    const displayNip = off.nip && off.nip.trim() !== '' ? escapeHtml(off.nip) : '-';
+                    const displayPosition = off.position && off.position.trim() !== '' ? escapeHtml(off.position) : '-';
+
+                    if (isPengawas) {
+                        officersHtml += `
+                            <div class="supervisor-row rounded-xl p-2.5">
+                                <span class="px-2 py-0.5 rounded-md text-[9px] font-black uppercase bg-amber-700 text-white tracking-wider inline-block mb-0.5">
+                                    ${escapeHtml(roleLabel)}
+                                </span>
+                                <h3 class="text-xs lg:text-sm font-black text-kejati-dark truncate font-outfit uppercase leading-snug">${displayName}</h3>
+                                <div class="text-[10px] font-bold text-slate-600 font-mono">NIP: ${displayNip}</div>
+                                <p class="text-[10px] text-kejati-gold font-bold truncate"><i class="fa-solid fa-user-shield text-[8px] mr-1"></i>${displayPosition}</p>
+                            </div>
+                        `;
+                    } else {
+                        officersHtml += `
+                            <div class="officer-row rounded-xl p-2">
+                                <span class="text-[9px] font-black text-kejati-primary uppercase tracking-wider block">${escapeHtml(roleLabel)}</span>
+                                <h3 class="text-xs font-extrabold text-slate-800 truncate font-outfit uppercase leading-snug">${displayName}</h3>
+                                <div class="text-[10px] text-slate-500 font-mono font-semibold">NIP: ${displayNip}</div>
+                                <p class="text-[10px] font-semibold text-emerald-700 truncate">${displayPosition}</p>
+                            </div>
+                        `;
+                    }
+                });
+
+                gridContainer.innerHTML += `
+                    <div class="day-card rounded-2xl p-3 flex flex-col justify-between h-full ${isToday ? 'active-day' : ''}">
+                        <div class="flex items-center justify-between pb-2 mb-1.5 border-b-2 ${isToday ? 'border-amber-300' : 'border-kejati-border'}">
+                            <div>
+                                <h2 class="text-lg lg:text-xl font-black font-outfit text-kejati-dark tracking-wider uppercase leading-none">${escapeHtml(dayData.dayName)}</h2>
+                                <span class="text-[10px] text-kejati-primary font-bold tracking-widest uppercase">${escapeHtml(dayData.dateLabel || 'Jadwal Reguler')}</span>
+                            </div>
+                            ${isToday ? `
+                                <span class="px-2.5 py-0.5 rounded-full text-[9px] font-black bg-amber-500 text-white flex items-center gap-1">
+                                    <i class="fa-solid fa-star text-[7px]"></i> HARI INI
+                                </span>
+                            ` : `
+                                <span class="text-[10px] font-bold text-slate-500 uppercase bg-slate-100 px-2 py-0.5 rounded-md">${dayData.officers.length} Petugas</span>
+                            `}
+                        </div>
+
+                        <div class="space-y-1.5 flex-grow flex flex-col justify-between">${officersHtml}</div>
+
+                        <div class="mt-2 pt-1.5 border-t border-slate-200 flex justify-between items-center text-[10px] font-bold text-slate-600">
+                            <span><i class="fa-regular fa-clock text-kejati-primary mr-1"></i>${escapeHtml(dutyHoursText)}</span>
+                            <span class="font-extrabold uppercase text-kejati-emerald flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Siaga
+                            </span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // ========== MODAL PENGATURAN JAM SAJA ==========
+        function toggleManualTimeInputs() {
+            const isManual = document.getElementById('input-clock-mode').value === 'manual';
+            document.getElementById('input-manual-date').disabled = !isManual;
+            document.getElementById('input-manual-time').disabled = !isManual;
+        }
+
+        function openClockModal() {
+            isModalOpen = true;
+            restartSlideTimer();
+
+            const ts = state.timeSettings || { mode: 'auto', offsetMs: 0, dutyHours: '07.00 - 16.00 WITA' };
+            document.getElementById('input-clock-mode').value = ts.mode || 'auto';
+            document.getElementById('input-duty-hours').value = ts.dutyHours || '07.00 - 16.00 WITA';
+
+            const now = getEffectiveNow();
+            document.getElementById('input-manual-date').value = `${String(now.getDate()).padStart(2, '0')}-${String(now.getMonth() + 1).padStart(2, '0')}-${now.getFullYear()}`;
+            document.getElementById('input-manual-time').value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+            toggleManualTimeInputs();
+
+            document.getElementById('clock-modal').classList.remove('hidden');
+        }
+
+        function closeClockModal() {
+            document.getElementById('clock-modal').classList.add('hidden');
+            isModalOpen = false;
+            restartSlideTimer();
+        }
+
+        function saveClockSettings() {
+            const clockMode = document.getElementById('input-clock-mode').value;
+            const dutyHours = document.getElementById('input-duty-hours').value.trim() || '07.00 - 16.00 WITA';
+            let offsetMs = 0;
+
+            if (clockMode === 'manual') {
+                const targetDate = parseManualDateTime(
+                    document.getElementById('input-manual-date').value,
+                    document.getElementById('input-manual-time').value
+                );
+                if (!targetDate) {
+                    alert('Format Tanggal atau Jam tidak valid.\nContoh Tanggal: 10-12-2026\nContoh Jam: 07:30:00');
+                    return;
+                }
+                offsetMs = targetDate.getTime() - Date.now();
+            }
+
+            state.timeSettings = {
+                mode: clockMode,
+                offsetMs: offsetMs,
+                dutyHours: dutyHours,
+                manualDutyOverride: true
+            };
+
+            syncCurrentDayHighlight();
+            persistState();
+            renderDashboard();
+            closeClockModal();
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
