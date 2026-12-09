@@ -1,1 +1,0 @@
-# papan-piket-kejati
